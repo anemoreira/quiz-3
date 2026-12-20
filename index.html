@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulado CONSULPAM — Motorista (Nível Fundamental)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #1b8a6b;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.12);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+    header p { margin: 0; opacity: .9; font-size: .92rem; }
+    .container {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 0 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .progress-wrap { flex: 1 1 260px; }
+    .progress-label { font-size: .88rem; color: var(--muted); margin-bottom: 6px; }
+    .progress-bar {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width .25s ease;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.04);
+    }
+    .meta {
+      display: inline-block;
+      background: #e0eefb;
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: .8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .q-text {
+      white-space: pre-line;
+      font-size: 1.03rem;
+      margin: 0 0 18px;
+      font-weight: 500;
+    }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color .15s, background .15s;
+    }
+    .opt:hover { border-color: var(--primary); background: #f8fbff; }
+    .opt input { margin-top: 3px; accent-color: var(--primary); }
+    .opt.selected { border-color: var(--primary); background: #eef6ff; }
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-sec { background: #e5e7eb; color: var(--text); }
+    .btn-pri { background: var(--primary); color: #fff; }
+    .btn-fin { background: var(--accent); color: #fff; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .dots {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .dot.answered { background: #dbeafe; border-color: var(--primary); color: var(--primary-dark); }
+    .dot.current { outline: 2px solid var(--primary-dark); }
+    .result-box { display: none; }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat strong { display: block; font-size: 1.5rem; color: var(--primary-dark); }
+    .review-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .review-item.ok { background: var(--ok-bg); border-color: var(--ok-border); }
+    .review-item.err { background: var(--err-bg); border-color: var(--err-border); }
+    .small-note { font-size: .85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Simulado CONSULPAM — Motorista Cat. A/AB/D/E (Nível Fundamental)</h1>
+    <p>40 questões (10 Português • 10 Matemática e Raciocínio Lógico • 20 Específicas — peso 2,50 cada, total 100,00) • Resultado apenas ao final</p>
+  </header>
+
+  <div class="container">
+    <div class="topbar">
+      <div class="progress-wrap">
+        <div class="progress-label" id="progressLabel">Respondidas: 0 de 40</div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sec" id="btnReset" type="button">Limpar Respostas</button>
+        <button class="btn-fin" id="btnFinish" type="button">Finalizar e Ver Resultado</button>
+      </div>
+    </div>
+
+    <div class="card" id="quizCard">
+      <div class="meta" id="qMeta"></div>
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+      <div class="nav">
+        <button class="btn-sec" id="btnPrev" type="button">← Voltar</button>
+        <button class="btn-pri" id="btnNext" type="button">Seguir →</button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <p class="small-note">Respostas salvas automaticamente em <code>localStorage</code>. Pontuação final calculada com peso 2,50 por questão (máx. 100,00).</p>
+    </div>
+
+    <div class="card result-box" id="resultBox">
+      <h2>Resultado Final da Prova</h2>
+      <div class="summary" id="summaryStats"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">
+        <button class="btn-pri" id="btnBackQuiz" type="button">Revisar Questões</button>
+        <button class="btn-sec" id="btnReset2" type="button">Refazer do Zero</button>
+      </div>
+      <div id="reviewList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "simulado_consulpam_motorista_fund_v1";
+    const QUESTIONS = [{"num": 1, "area": "Língua Portuguesa", "text": "Leia o aviso afixado na garagem da prefeitura:\n\"Senhores motoristas, favor verificar o nível do óleo e a calibragem dos pneus antes de sair. O cumprimento dessa rotina evita panes e garante a segurança de todos.\"\nQual é a finalidade principal desse texto?", "options": ["A) Orientar uma rotina preventiva antes da saída do veículo.", "B) Aplicar multa imediata por excesso de velocidade.", "C) Proibir o estacionamento definitivo na garagem.", "D) Convocar uma reunião sindical dos servidores."], "answer": "A", "explanation": "O aviso orienta a conferência prévia (óleo e pneus) para prevenir falhas e manter a segurança."}, {"num": 2, "area": "Língua Portuguesa", "text": "Assinale a alternativa em que a palavra está escrita corretamente segundo a ortografia oficial.", "options": ["A) excessão", "B) sinalização", "C) paralização", "D) veiculo"], "answer": "B", "explanation": "\"Sinalização\" está correta. O certo é \"exceção\", \"paralisação\" e \"veículo\"."}, {"num": 3, "area": "Língua Portuguesa", "text": "Em qual frase o uso da vírgula está correto?", "options": ["A) O motorista, ligou o pisca-alerta antes de parar.", "B) Na rodovia chuvosa, redobre a atenção e mantenha distância.", "C) Todos os passageiros desceram, com segurança.", "D) A viatura, saiu cedo do pátio."], "answer": "B", "explanation": "O adjunto adverbial deslocado (\"Na rodovia chuvosa,\") é separado por vírgula."}, {"num": 4, "area": "Língua Portuguesa", "text": "Na frase: \"O condutor respeitou o semáforo e parou na faixa\", as palavras \"respeitou\" e \"parou\" são:", "options": ["A) substantivos", "B) adjetivos", "C) verbos", "D) preposições"], "answer": "C", "explanation": "Ambas indicam ações praticadas pelo sujeito (\"O condutor\")."}, {"num": 5, "area": "Língua Portuguesa", "text": "Assinale a frase em que há concordância verbal correta.", "options": ["A) Os ônibus municipal saiu no horário.", "B) Fazem três anos que não há acidentes naquela rota.", "C) Os motoristas chegaram cedo para a vistoria.", "D) A equipe de trânsito aprovaram os relatórios."], "answer": "C", "explanation": "\"Os motoristas\" (plural) concorda com \"chegaram\". Em D, o núcleo do sujeito é singular (\"A equipe\")."}, {"num": 6, "area": "Língua Portuguesa", "text": "Qual palavra é antônima de \"prudente\" no contexto do trânsito?", "options": ["A) Cauteloso", "B) Imprudente", "C) Atento", "D) Paciente"], "answer": "B", "explanation": "\"Imprudente\" expressa sentido oposto a \"prudente\"."}, {"num": 7, "area": "Língua Portuguesa", "text": "Assinale a alternativa em que a crase está empregada corretamente.", "options": ["A) O motorista dirigiu à pé até a oficina.", "B) A van seguiu à esquerda na rotatória.", "C) Entregamos os documentos à todos os fiscais.", "D) O veículo partiu à partir das 6h."], "answer": "B", "explanation": "\"À esquerda\" é locução adverbial feminina com crase. Não há crase em \"a pé\", antes de \"todos\" nem em \"a partir de\"."}, {"num": 8, "area": "Língua Portuguesa", "text": "Em qual frase o plural dos substantivos está correto?", "options": ["A) Os caminhões-pipas foram abastecidos.", "B) Os guarda-chuvas ficaram no porta-malas.", "C) Os cidadãos renovaram as CNHs.", "D) Todos os itens acima estão corretos."], "answer": "C", "explanation": "\"Cidadãos\" é o plural correto (e \"caminhões-pipa\" também costuma não flexionar o segundo elemento em provas; portanto C é a única inequívoca)."}, {"num": 9, "area": "Língua Portuguesa", "text": "No trecho: \"Embora estivesse cansado, o motorista concluiu a viagem com segurança\", a palavra \"Embora\" indica:", "options": ["A) causa", "B) concessão", "C) tempo", "D) finalidade"], "answer": "B", "explanation": "\"Embora\" é conjunção concessiva (ideia contrária que não impede a ação principal)."}, {"num": 10, "area": "Língua Portuguesa", "text": "Assinale a alternativa em que todas as palavras são acentuadas corretamente.", "options": ["A) ônibus, trânsito, veículo, táxi", "B) onibus, transito, veiculo, taxi", "C) ônibus, trânsíto, veículo, táxi", "D) ônibús, trânsito, veículo, taxi"], "answer": "A", "explanation": "Todas as palavras de A seguem as regras vigentes de acentuação."}, {"num": 11, "area": "Matemática e Raciocínio Lógico", "text": "Um ônibus percorreu 180 km em 3 horas mantendo velocidade média constante. Qual foi essa velocidade média?", "options": ["A) 50 km/h", "B) 60 km/h", "C) 70 km/h", "D) 80 km/h"], "answer": "B", "explanation": "Velocidade média = distância / tempo = 180 / 3 = 60 km/h."}, {"num": 12, "area": "Matemática e Raciocínio Lógico", "text": "O tanque de um veículo comporta 60 litros. Se ele está com 3/4 de sua capacidade, quantos litros há no tanque?", "options": ["A) 30 L", "B) 40 L", "C) 45 L", "D) 50 L"], "answer": "C", "explanation": "3/4 de 60 = (3 × 60) / 4 = 45 litros."}, {"num": 13, "area": "Matemática e Raciocínio Lógico", "text": "Um motorista abasteceu 40 litros de diesel a R$ 6,00 o litro e pagou com uma nota de R$ 200,00 e outra de R$ 50,00. Qual foi o troco?", "options": ["A) R$ 10,00", "B) R$ 20,00", "C) R$ 30,00", "D) R$ 40,00"], "answer": "A", "explanation": "Total gasto = 40 × 6 = R$ 240,00. Total pago = R$ 250,00. Troco = R$ 10,00."}, {"num": 14, "area": "Matemática e Raciocínio Lógico", "text": "Em uma escala de trabalho, um motorista inicia o turno às 07h30 e trabalha por 8 horas e 45 minutos. A que horas encerra o turno?", "options": ["A) 15h45", "B) 16h00", "C) 16h15", "D) 16h30"], "answer": "C", "explanation": "07h30 + 8h = 15h30; + 45 min = 16h15."}, {"num": 15, "area": "Matemática e Raciocínio Lógico", "text": "Um lote de 200 pneus teve 5% reprovados na vistoria. Quantos pneus foram aprovados?", "options": ["A) 10", "B) 180", "C) 190", "D) 195"], "answer": "C", "explanation": "5% de 200 = 10 reprovados. Aprovados = 200 - 10 = 190."}, {"num": 16, "area": "Matemática e Raciocínio Lógico", "text": "Observe a sequência de códigos de rota: R-02, R-06, R-12, R-20, R-30, ... Qual é o próximo número da sequência?", "options": ["A) 36", "B) 40", "C) 42", "D) 44"], "answer": "C", "explanation": "Diferenças: +4, +6, +8, +10, então +12 -> 30 + 12 = 42."}, {"num": 17, "area": "Matemática e Raciocínio Lógico", "text": "Se 3 motoristas realizam 12 viagens em um dia, mantendo o mesmo ritmo, quantas viagens 5 motoristas realizariam?", "options": ["A) 15", "B) 18", "C) 20", "D) 24"], "answer": "C", "explanation": "Cada motorista faz 4 viagens (12/3). 5 × 4 = 20 viagens."}, {"num": 18, "area": "Matemática e Raciocínio Lógico", "text": "A afirmação \"Todo veículo da frota possui seguro\" é falsa. Disso segue necessariamente que:", "options": ["A) Nenhum veículo da frota possui seguro.", "B) Pelo menos um veículo da frota não possui seguro.", "C) Todos os veículos estão irregulares.", "D) Não existe frota cadastrada."], "answer": "B", "explanation": "A negação de \"Todo A é B\" é \"Algum A não é B\" (pelo menos um não possui seguro)."}, {"num": 19, "area": "Matemática e Raciocínio Lógico", "text": "Um caminhão pesa 4.500 kg vazio e transporta 1.800 kg de carga. Qual é o peso total em toneladas?", "options": ["A) 5,3 t", "B) 6,0 t", "C) 6,3 t", "D) 7,3 t"], "answer": "C", "explanation": "4.500 + 1.800 = 6.300 kg = 6,3 toneladas."}, {"num": 20, "area": "Matemática e Raciocínio Lógico", "text": "Em um estacionamento há 18 veículos entre motos e carros, somando 56 rodas (considere 2 rodas por moto e 4 por carro). Quantos carros há?", "options": ["A) 8", "B) 10", "C) 12", "D) 14"], "answer": "B", "explanation": "Se fossem 18 motos, haveria 36 rodas. Sobram 20 rodas; cada carro acrescenta 2 rodas -> 20/2 = 10 carros e 8 motos."}, {"num": 21, "area": "Legislação de Trânsito (CTB)", "text": "De acordo com o Código de Trânsito Brasileiro (Lei nº 9.503/1997), a placa de regulamentação R-1 (octógono vermelho) determina:", "options": ["A) Preferência de passagem ao veículo da via principal.", "B) Parada obrigatória antes de entrar ou cruzar a via.", "C) Proibição de ultrapassagem em trecho sinuoso.", "D) Velocidade máxima permitida."], "answer": "B", "explanation": "A placa R-1 indica parada obrigatória."}, {"num": 22, "area": "Legislação de Trânsito (Leis 12.619/12 e 13.103/15)", "text": "Sobre a legislação do exercício da profissão de motorista (Leis nº 12.619/2012 e nº 13.103/2015), é direito do motorista profissional:", "options": ["A) Dispensar o exame toxicológico periódico em categorias C, D e E.", "B) Ter respeitados os períodos de repouso e direção, conforme previsão legal e convenções aplicáveis.", "C) Dirigir sem CNH válida desde que acompanhado de fiscal.", "D) Alterar livremente o tacógrafo para ocultar horas extras."], "answer": "B", "explanation": "As Leis 12.619/2012 e 13.103/2015 tratam de condições de trabalho, jornada e descanso do motorista profissional."}, {"num": 23, "area": "Legislação de Trânsito (Lei 12.971/2014)", "text": "A Lei nº 12.971/2014 alterou o CTB para tornar mais rigorosas as penalidades relacionadas a:", "options": ["A) Isenção de IPVA para veículos elétricos.", "B) Crimes de trânsito como racha/disputa não autorizada, embriaguez ao volante e homicídio/lesão na direção.", "C) Dispensa de licenciamento anual.", "D) Uso de faróis baixos apenas em túneis."], "answer": "B", "explanation": "A Lei nº 12.971/2014 endureceu penas e infrações graves/crimes na condução de veículos."}, {"num": 24, "area": "Mecânica Básica", "text": "Qual componente do sistema de arrefecimento tem a função de regular a passagem da água entre o motor e o radiador conforme a temperatura?", "options": ["A) Alternador", "B) Válvula termostática", "C) Velas de ignição", "D) Tambor de freio"], "answer": "B", "explanation": "A válvula termostática controla o fluxo do líquido de arrefecimento para manter o motor na faixa térmica ideal."}, {"num": 25, "area": "Elétrica Automotiva", "text": "Em um automóvel, a função principal do alternador é:", "options": ["A) Acionar o pedal de embreagem.", "B) Gerar energia elétrica para alimentar o sistema e recarregar a bateria com o motor em funcionamento.", "C) Filtrar impurezas do óleo lubrificante.", "D) Reduzir a pressão dos pneus."], "answer": "B", "explanation": "O alternador converte energia mecânica em elétrica quando o motor está ligado."}, {"num": 26, "area": "Manutenção de Automóveis", "text": "A verificação do nível de óleo do motor deve ser feita, em regra:", "options": ["A) Com o motor recém-desligado em rampa íngreme, sem limpar a vareta.", "B) Em piso plano, com o motor frio ou conforme manual, limpando a vareta antes da leitura.", "C) Apenas quando a luz de anomalia acender no painel em alta velocidade.", "D) Misturando óleos de viscosidades incompatíveis sem critério."], "answer": "B", "explanation": "Leitura correta exige veículo nivelado e procedimento adequado (limpeza da vareta e referência do manual)."}, {"num": 27, "area": "Combustíveis", "text": "Sobre os combustíveis automotivos, a presença de água no reservatório ou combustível adulterado pode causar:", "options": ["A) Aumento da vida útil dos bicos injetores.", "B) Falhas de ignição, corrosão, perda de potência e danos ao sistema de injeção.", "C) Redução automática do consumo em qualquer motor.", "D) Calibração espontânea dos sensores."], "answer": "B", "explanation": "Contaminação por água ou adulteração compromete combustão e componentes de alimentação/injeção."}, {"num": 28, "area": "Segurança Individual, Coletiva e Instalações", "text": "No pátio ou garagem de manutenção, constitui medida de segurança coletiva e de instalações:", "options": ["A) Armazenar estopas embebidas em óleo próximas a fontes de ignição.", "B) Manter extintores acessíveis, piso desobstruído e ventilação adequada.", "C) Bloquear saídas de emergência com caixas de peças.", "D) Fumar durante o abastecimento."], "answer": "B", "explanation": "Prevenção de incêndios, rotas livres e ventilação são básicas em oficinas e garagens."}, {"num": 29, "area": "Direção Defensiva", "text": "Em chuva forte com redução de visibilidade, a conduta defensiva correta é:", "options": ["A) Acender o pisca-alerta e manter o veículo em movimento na pista da esquerda.", "B) Reduzir a velocidade, acender faróis baixos, aumentar a distância de seguimento e evitar freadas bruscas.", "C) Desligar o limpador de para-brisa para economizar energia.", "D) Ultrapassar pelo acostamento."], "answer": "B", "explanation": "Pisca-alerta é para imobilização/emergência; na chuva deve-se reduzir velocidade, usar farol baixo e ampliar distância."}, {"num": 30, "area": "Primeiros Socorros", "text": "Diante de um acidente de trânsito com vítima consciente e queixando-se de dor nas costas, o motorista deve:", "options": ["A) Retirar a vítima à força do veículo para liberar a pista.", "B) Sinalizar o local, acionar o socorro especializado (SAMU/Resgate) e evitar movimentar a vítima.", "C) Oferecer água ou café para acalmá-la.", "D) Remover o capacete de motociclista sem técnica ou necessidade."], "answer": "B", "explanation": "Evitar movimentação reduz o risco de agravamento de lesão raquimedular até chegada do socorro."}, {"num": 31, "area": "Meio Ambiente", "text": "O descarte correto de óleo lubrificante usado ou contaminado visa principalmente:", "options": ["A) Facilitar a infiltração no solo.", "B) Evitar contaminação de solo e lençóis freáticos, destinando ao recolhimento/rerrefino autorizado.", "C) Queimar a céu aberto para reduzir volume.", "D) Misturar ao lixo doméstico comum."], "answer": "B", "explanation": "Óleo usado é poluente severo e deve ter destinação ambientalmente adequada."}, {"num": 32, "area": "Educação no Trânsito", "text": "A educação no trânsito tem como princípio central:", "options": ["A) Privilegiar apenas veículos de maior porte.", "B) Promover a cidadania, o respeito às normas e a proteção da vida de pedestres e condutores.", "C) Substituir a fiscalização por multas automáticas sem orientação.", "D) Restringir o direito de ir e vir."], "answer": "B", "explanation": "A preservação da vida e a convivência segura orientam a educação para o trânsito."}, {"num": 33, "area": "Tacógrafos", "text": "O cronotacógrafo (tacógrafo) registra, entre outros dados essenciais à fiscalização e gestão:", "options": ["A) O nome completo de todos os passageiros da linha.", "B) Velocidade desenvolvida, distância percorrida e tempo de movimento/parada do veículo.", "C) O valor do IPVA pago no exercício.", "D) A pressão atmosférica externa."], "answer": "B", "explanation": "O disco ou fita/registro eletrônico do tacógrafo monitora velocidade, tempo e distância."}, {"num": 34, "area": "Responsabilidade Civil e Criminal", "text": "Em relação à responsabilidade civil e criminal do condutor, dirigir sob efeito de álcool pode gerar:", "options": ["A) Apenas advertência verbal sem registro.", "B) Sanções administrativas (multa, suspensão), além de responsabilização criminal conforme o caso.", "C) Isenção de indenização a terceiros.", "D) Conversão automática em pontos positivos na CNH."], "answer": "B", "explanation": "A condução sob influência de álcool sujeita o motorista a penalidades administrativas e criminais."}, {"num": 35, "area": "Rastreamento e Gerenciamento de Riscos", "text": "Sistemas de rastreamento veicular e gerenciamento de riscos contribuem para:", "options": ["A) Monitorar rotas, prevenir desvios/roubos e apoiar respostas a emergências.", "B) Dispensar a manutenção preventiva do veículo.", "C) Permitir excesso de velocidade sem autuação.", "D) Substituir o seguro obrigatório."], "answer": "A", "explanation": "Telemetria e rastreamento apoiam segurança patrimonial, logística e prevenção de sinistros."}, {"num": 36, "area": "Gestão de Pneus", "text": "O desgaste irregular nas bordas externas e internas de um pneu costuma indicar:", "options": ["A) Calibragem correta e alinhamento perfeito.", "B) Problemas de calibragem (falta ou excesso) e/ou necessidade de alinhamento e balanceamento.", "C) Excesso de combustível no tanque.", "D) Falha exclusiva na buzina."], "answer": "B", "explanation": "Calibragem inadequada, alinhamento e rodízio afetam diretamente a vida útil e a aderência."}, {"num": 37, "area": "Percepção e Comportamento Seguro", "text": "A chamada \"área de ponto cego\" em veículos de grande porte exige do motorista:", "options": ["A) Ignorar retrovisores em mudanças de faixa.", "B) Conferir espelhos, evitar permanecer ao lado de outros veículos pesados e sinalizar com antecedência.", "C) Acelerar bruscamente ao ouvir buzina.", "D) Dirigir com os vidros totalmente cobertos."], "answer": "B", "explanation": "A gestão de pontos cegos é essencial para prevenir colisões laterais e atropelamentos."}, {"num": 38, "area": "Motores a Diesel", "text": "Na manutenção preventiva de motores a diesel, a drenagem periódica de água do filtro separador e a troca de filtros evitam:", "options": ["A) Funcionamento regular da marcha lenta.", "B) Corrosão, travamento de bicos/bomba injetora e perda de rendimento.", "C) Aumento da pressão dos pneus.", "D) Redução da temperatura do motor."], "answer": "B", "explanation": "Água e particulados danificam o sistema de injeção de motores a diesel."}, {"num": 39, "area": "Gestão de Resíduos e Ergonomia", "text": "Quanto à ergonomia no transporte e gestão de resíduos na operação diária, é correto afirmar:", "options": ["A) Ajustar banco, encosto e volante reduz fadiga e lesões musculoesqueléticas; resíduos devem ser descartados em coletores próprios.", "B) A postura do motorista não influencia dores lombares em longos trajetos.", "C) Embalagens e resíduos de limpeza devem ser jogados na via.", "D) O cinto de segurança deve ser evitado em viagens curtas."], "answer": "A", "explanation": "Ergonomia previne fadiga/lesões e o descarte adequado evita contaminação e infrações."}, {"num": 40, "area": "Atendimento a Pessoas com Mobilidade Reduzida", "text": "Ao atender pessoas com restrição de mobilidade no transporte, a conduta adequada do motorista é:", "options": ["A) Fechar as portas imediatamente enquanto o passageiro ainda está se equilibrando.", "B) Aproximar o veículo corretamente do meio-fio, aguardar acomodação segura (e uso de rampa/elevador quando aplicável) e conduzir com suavidade.", "C) Exigir que o usuário desembarque no meio da pista.", "D) Ignorar assentos preferenciais."], "answer": "B", "explanation": "Acessibilidade, paciência e condução suave garantem segurança e dignidade ao usuário."}];
+    const PESO = 2.5;
+
+    let currentIdx = 0;
+    let answers = {};
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          answers = parsed.answers || {};
+          currentIdx = Math.min(Math.max(parsed.currentIdx || 0, 0), QUESTIONS.length - 1);
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ answers, currentIdx }));
+      } catch (e) {}
+    }
+
+    function updateProgress() {
+      const count = Object.keys(answers).length;
+      document.getElementById("progressLabel").textContent = `Respondidas: ${count} de ${QUESTIONS.length}`;
+      document.getElementById("progressFill").style.width = `${(count / QUESTIONS.length) * 100}%`;
+    }
+
+    function renderDots() {
+      const dots = document.getElementById("dots");
+      dots.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dot" + (answers[q.num] ? " answered" : "") + (idx === currentIdx ? " current" : "");
+        btn.textContent = q.num;
+        btn.addEventListener("click", () => {
+          currentIdx = idx;
+          saveState();
+          renderQuestion();
+        });
+        dots.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = QUESTIONS[currentIdx];
+      document.getElementById("qMeta").textContent = `Questão ${q.num} de ${QUESTIONS.length} • ${q.area} • Peso 2,50`;
+      document.getElementById("qText").textContent = q.text;
+
+      const optWrap = document.getElementById("qOptions");
+      optWrap.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((optText, i) => {
+        const letter = letters[i];
+        const label = document.createElement("label");
+        const checked = answers[q.num] === letter;
+        label.className = "opt" + (checked ? " selected" : "");
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = "q_" + q.num;
+        input.value = letter;
+        input.checked = checked;
+        input.addEventListener("change", () => {
+          answers[q.num] = letter;
+          saveState();
+          updateProgress();
+          renderQuestion();
+        });
+        const span = document.createElement("span");
+        span.textContent = optText;
+        label.appendChild(input);
+        label.appendChild(span);
+        optWrap.appendChild(label);
+      });
+
+      document.getElementById("btnPrev").disabled = currentIdx === 0;
+      document.getElementById("btnNext").textContent = currentIdx === QUESTIONS.length - 1 ? "Ir para Finalizar" : "Seguir →";
+      updateProgress();
+      renderDots();
+    }
+
+    function showResult() {
+      let correct = 0;
+      let wrong = 0;
+      let blank = 0;
+      const reviewList = document.getElementById("reviewList");
+      reviewList.innerHTML = "";
+
+      QUESTIONS.forEach((q) => {
+        const marked = answers[q.num] || null;
+        const isOk = marked === q.answer;
+        if (!marked) blank++;
+        else if (isOk) correct++;
+        else wrong++;
+
+        const div = document.createElement("div");
+        div.className = "review-item " + (isOk ? "ok" : "err");
+        div.innerHTML = `
+          <div><strong>Questão ${q.num} (${q.area})</strong> — ${isOk ? "Acertou (+2,50)" : (marked ? "Errou" : "Em branco")}</div>
+          <div style="margin:6px 0;white-space:pre-line;">${q.text}</div>
+          <div>Sua resposta: <strong>${marked || "Não respondida"}</strong> | Gabarito: <strong>${q.answer}</strong></div>
+          <div class="small-note" style="margin-top:6px;">${q.explanation}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+
+      const score = (correct * PESO).toFixed(2).replace(".", ",");
+      document.getElementById("summaryStats").innerHTML = `
+        <div class="stat"><strong>${score} / 100,00</strong>Pontuação Final</div>
+        <div class="stat"><strong>${correct} / ${QUESTIONS.length}</strong>Acertos</div>
+        <div class="stat"><strong>${wrong}</strong>Erros</div>
+        <div class="stat"><strong>${blank}</strong>Em branco</div>
+      `;
+
+      document.getElementById("quizCard").style.display = "none";
+      document.getElementById("resultBox").style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetQuiz() {
+      answers = {};
+      currentIdx = 0;
+      localStorage.removeItem(STORAGE_KEY);
+      document.getElementById("resultBox").style.display = "none";
+      document.getElementById("quizCard").style.display = "block";
+      renderQuestion();
+    }
+
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (currentIdx > 0) { currentIdx--; saveState(); renderQuestion(); }
+    });
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (currentIdx < QUESTIONS.length - 1) { currentIdx++; saveState(); renderQuestion(); }
+      else { showResult(); }
+    });
+    document.getElementById("btnFinish").addEventListener("click", showResult);
+    document.getElementById("btnBackQuiz").addEventListener("click", () => {
+      document.getElementById("resultBox").style.display = "none";
+      document.getElementById("quizCard").style.display = "block";
+      renderQuestion();
+    });
+    document.getElementById("btnReset").addEventListener("click", resetQuiz);
+    document.getElementById("btnReset2").addEventListener("click", resetQuiz);
+
+    loadState();
+    renderQuestion();
+  </script>
+</body>
+</html>
